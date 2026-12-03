@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho File 5MB–100MB (.sb3 & Assets)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 { margin: 0; font-size: 1.45rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .panel-title { margin: 0 0 12px; font-size: 1.1rem; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    label { font-size: 0.9rem; font-weight: 600; color: #e2e8f0; }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    textarea {
+      min-height: 130px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 5px;
+      padding: 18px;
+      text-align: center;
+      background: var(--card-2);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .selected-file {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    .note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .inline-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inline-row input {
+      flex: 1 1 240px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 5px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary { background: var(--accent); color: #082f49; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); color: #fff; }
+
+    .btn-save {
+      background: var(--success);
+      color: #052e16;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 5px;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+
+    .badge-vip {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+    }
+
+    .auto-box {
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: 5px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+
+    .cooldown-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 5px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .status { margin-top: 10px; font-size: 0.9rem; min-height: 20px; }
+    .status.err { color: #f87171; }
+    .status.warn { color: var(--warn); }
+    .status.ok { color: #4ade80; }
+
+    .file-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .file-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .file-preview {
+      width: 100%;
+      height: 125px;
+      object-fit: contain;
+      background: var(--card-2);
+      border-radius: 5px;
+      padding: 6px;
+    }
+
+    .sb3-box {
+      height: 125px;
+      background: var(--card-2);
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .file-name { font-weight: 700; font-size: 1rem; word-break: break-word; }
+    .file-meta { font-size: 0.8rem; color: var(--muted); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Kho File 5MB–100MB (.sb3 & Assets Đồ Họa)</h1>
+        <div class="subtitle">Chỉ quản trị viên mới có quyền đăng file lên trang.</div>
+      </div>
+      <div>
+        <span class="badge" id="roleBadge">Khách xem</span>
+        <span class="badge badge-vip hidden" id="autoBadge">Vé nộp auto: Đang bật</span>
+        <button class="btn-ghost" id="logoutBtn" style="display:none; margin-left:8px;">Đăng xuất</button>
+      </div>
+    </header>
+
+    <!-- ĐĂNG NHẬP QUẢN TRỊ VIÊN -->
+    <section class="panel" id="loginPanel">
+      <h2 class="panel-title">Đăng nhập quản trị viên</h2>
+      <form id="loginForm">
+        <div class="field">
+          <label for="adminUser">Tên quản trị viên</label>
+          <input type="text" id="adminUser" required />
+        </div>
+        <div class="field">
+          <label for="adminPass">Mật khẩu</label>
+          <input type="password" id="adminPass" required />
+        </div>
+        <button type="submit" class="btn-primary">Đăng nhập</button>
+        <div class="status" id="loginStatus"></div>
+      </form>
+    </section>
+
+    <!-- KHU VỰC QUẢN TRỊ VIÊN ADD FILE -->
+    <section class="panel hidden" id="uploadPanel">
+      <h2 class="panel-title">Đăng file mới (Quản trị viên)</h2>
+
+      <!-- VÉ NỘP AUTO MIỄN COUNTDOWN -->
+      <div class="auto-box">
+        <label for="autoPassInput">Vé nộp auto (miễn countdown)</label>
+        <div class="inline-row" style="margin-top:6px;">
+          <input type="password" id="autoPassInput" placeholder="Nhập mã vé nộp auto để miễn countdown" />
+          <button type="button" class="btn-primary" id="activateAutoBtn">Kích hoạt vé auto</button>
+          <button type="button" class="btn-ghost hidden" id="cancelAutoBtn">Hủy vé auto</button>
+        </div>
+        <div class="status" id="autoStatus"></div>
+      </div>
+
+      <form id="uploadForm">
+        <div class="field">
+          <label for="customFileName">Đặt tên file</label>
+          <input type="text" id="customFileName" placeholder="Ví dụ: game-tong-hop hoặc pack-sprite" required />
+          <div class="note">Ghi chú nhỏ: Tự động giữ phần đuôi gốc (.sb3, .png, .jpg, .webp, .svg...) nếu bạn chưa nhập.</div>
+        </div>
+
+        <div class="field">
+          <label>Khu vực Add (Assets đồ họa, File .sb3)</label>
+          <div class="dropzone" id="dropzone">
+            <div>Bấm để chọn file hoặc kéo thả vào đây</div>
+            <div class="note">Hỗ trợ: Assets đồ họa (.png, .jpg, .jpeg, .webp, .gif, .svg) và File Scratch (.sb3)</div>
+            <input type="file" id="fileInput" accept=".sb3,.png,.jpg,.jpeg,.webp,.gif,.svg,image/*" style="display:none;" />
+          </div>
+          <div class="selected-file" id="selectedFileText">Chưa chọn file nào.</div>
+          <div class="note">
+            Ghi chú nhỏ: Mặc định sau mỗi lần Add file sẽ có countdown theo dung lượng
+            (> 75MB chờ 30 phút | > 30MB chờ 1 phút | > 7MB chờ 45 giây), trừ khi bật vé nộp auto.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="directFileUrl">Link tải trực tiếp của file (nếu đã upload lên Release / Drive / Host)</label>
+          <input type="text" id="directFileUrl" placeholder="https://github.com/user/repo/releases/download/v1.0/ten-file.sb3" />
+          <div class="note">Ghi chú nhỏ: Có link công khai sẽ giúp người xem trên GitHub Pages tải được file 5MB–100MB ổn định nhất.</div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="addFileBtn">Add file</button>
+        <div class="cooldown-box" id="cooldownBox"></div>
+        <div class="status" id="uploadStatus"></div>
+      </form>
+
+      <div class="field" style="margin-top:18px;">
+        <label for="jsonOutput">Dữ liệu cập nhật cho `files.json` trên GitHub</label>
+        <textarea id="jsonOutput" readonly></textarea>
+        <div>
+          <button type="button" class="btn-ghost" id="copyJsonBtn">Copy nội dung files.json</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DANH SÁCH FILE -->
+    <section>
+      <h2 class="panel-title">Danh sách file</h2>
+      <div class="file-list" id="fileList"></div>
+    </section>
+  </div>
+
+  <script>
+    const ADMIN_USER = "sayhiwithme";
+    const ADMIN_PASS = "gauacunken";
+    const AUTO_TICKET_PASS = "cunken@2026@buitrananhquan";
+
+    const SESSION_KEY = "gh_admin_5_100mb_v1";
+    const COOLDOWN_END_KEY = "gh_add_file_cooldown_end_v1";
+    const AUTO_TICKET_KEY = "gh_auto_pass_v1";
+
+    const ALLOWED_EXTS = [".sb3", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"];
+    const IMAGE_EXTS = [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"];
+
+    const MB = 1024 * 1024;
+    const MAX_GITHUB_FILE_BYTES = 100 * MB;
+
+    let isAdmin = sessionStorage.getItem(SESSION_KEY) === "true";
+    let hasAutoTicket = localStorage.getItem(AUTO_TICKET_KEY) === "true";
+    let chosenFile = null;
+    let catalog = [];
+    let cooldownTimer = null;
+
+    const loginPanel = document.getElementById("loginPanel");
+    const uploadPanel = document.getElementById("uploadPanel");
+    const loginForm = document.getElementById("loginForm");
+    const loginStatus = document.getElementById("loginStatus");
+    const roleBadge = document.getElementById("roleBadge");
+    const autoBadge = document.getElementById("autoBadge");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const autoPassInput = document.getElementById("autoPassInput");
+    const activateAutoBtn = document.getElementById("activateAutoBtn");
+    const cancelAutoBtn = document.getElementById("cancelAutoBtn");
+    const autoStatus = document.getElementById("autoStatus");
+
+    const uploadForm = document.getElementById("uploadForm");
+    const customFileNameInput = document.getElementById("customFileName");
+    const directFileUrlInput = document.getElementById("directFileUrl");
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const selectedFileText = document.getElementById("selectedFileText");
+    const addFileBtn = document.getElementById("addFileBtn");
+    const cooldownBox = document.getElementById("cooldownBox");
+    const uploadStatus = document.getElementById("uploadStatus");
+    const jsonOutput = document.getElementById("jsonOutput");
+    const copyJsonBtn = document.getElementById("copyJsonBtn");
+    const fileListEl = document.getElementById("fileList");
+
+    function getExt(name) {
+      const i = name.lastIndexOf(".");
+      return i >= 0 ? name.slice(i).toLowerCase() : "";
+    }
+
+    function formatSize(bytes) {
+      return (bytes / MB).toFixed(2) + " MB";
+    }
+
+    function getCooldownSeconds(bytes) {
+      if (hasAutoTicket) return 0;
+      if (bytes > 75 * MB) return 30 * 60;
+      if (bytes > 30 * MB) return 1 * 60;
+      if (bytes > 7 * MB) return 45;
+      return 0;
+    }
+
+    function formatRemaining(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      if (mins > 0) {
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+      return `${secs} giây`;
+    }
+
+    function clearCooldownState() {
+      localStorage.removeItem(COOLDOWN_END_KEY);
+      if (cooldownTimer) {
+        clearInterval(cooldownTimer);
+        cooldownTimer = null;
+      }
+      addFileBtn.disabled = false;
+      addFileBtn.textContent = "Add file";
+      cooldownBox.style.display = "none";
+      cooldownBox.textContent = "";
+    }
+
+    function startCooldown(seconds) {
+      if (hasAutoTicket || seconds <= 0) return;
+      const endTime = Date.now() + seconds * 1000;
+      localStorage.setItem(COOLDOWN_END_KEY, String(endTime));
+      runCooldownLoop();
+    }
+
+    function runCooldownLoop() {
+      if (hasAutoTicket) {
+        clearCooldownState();
+        return;
+      }
+      if (cooldownTimer) clearInterval(cooldownTimer);
+
+      const tick = () => {
+        if (hasAutoTicket) {
+          clearCooldownState();
+          return;
+        }
+        const endTime = Number(localStorage.getItem(COOLDOWN_END_KEY) || 0);
+        const remainingSec = Math.ceil((endTime - Date.now()) / 1000);
+
+        if (remainingSec > 0) {
+          addFileBtn.disabled = true;
+          addFileBtn.textContent = `Đang chờ (${formatRemaining(remainingSec)})`;
+          cooldownBox.style.display = "block";
+          cooldownBox.textContent = `Đang trong thời gian chờ sau khi Add file. Còn lại: ${formatRemaining(remainingSec)}`;
+        } else {
+          clearCooldownState();
+        }
+      };
+
+      tick();
+      cooldownTimer = setInterval(tick, 500);
+    }
+
+    function updateAutoTicketUI() {
+      if (hasAutoTicket) {
+        autoBadge.classList.remove("hidden");
+        cancelAutoBtn.classList.remove("hidden");
+        autoStatus.textContent = "Vé nộp auto đang hoạt động: Đã miễn toàn bộ countdown.";
+        autoStatus.className = "status ok";
+        clearCooldownState();
+      } else {
+        autoBadge.classList.add("hidden");
+        cancelAutoBtn.classList.add("hidden");
+        autoStatus.textContent = "";
+      }
+      if (chosenFile) handleFile(chosenFile);
+    }
+
+    activateAutoBtn.addEventListener("click", () => {
+      const code = autoPassInput.value;
+      if (code === AUTO_TICKET_PASS) {
+        hasAutoTicket = true;
+        localStorage.setItem(AUTO_TICKET_KEY, "true");
+        autoPassInput.value = "";
+        updateAutoTicketUI();
+      } else {
+        autoStatus.textContent = "Mã vé nộp auto không đúng.";
+        autoStatus.className = "status err";
+      }
+    });
+
+    cancelAutoBtn.addEventListener("click", () => {
+      hasAutoTicket = false;
+      localStorage.removeItem(AUTO_TICKET_KEY);
+      updateAutoTicketUI();
+      autoStatus.textContent = "Đã hủy vé nộp auto.";
+      autoStatus.className = "status warn";
+      runCooldownLoop();
+    });
+
+    function updateAdminUI() {
+      if (isAdmin) {
+        loginPanel.classList.add("hidden");
+        uploadPanel.classList.remove("hidden");
+        roleBadge.textContent = "Quản trị viên: " + ADMIN_USER;
+        logoutBtn.style.display = "inline-block";
+        jsonOutput.value = JSON.stringify(catalog, null, 2);
+        updateAutoTicketUI();
+        runCooldownLoop();
+      } else {
+        loginPanel.classList.remove("hidden");
+        uploadPanel.classList.add("hidden");
+        roleBadge.textContent = "Khách xem";
+        logoutBtn.style.display = "none";
+      }
+      renderList();
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const u = document.getElementById("adminUser").value.trim();
+      const p = document.getElementById("adminPass").value;
+      if (u === ADMIN_USER && p === ADMIN_PASS) {
+        isAdmin = true;
+        sessionStorage.setItem(SESSION_KEY, "true");
+        loginStatus.textContent = "";
+        loginForm.reset();
+        updateAdminUI();
+      } else {
+        loginStatus.textContent = "Sai tên quản trị viên hoặc mật khẩu.";
+        loginStatus.className = "status err";
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      isAdmin = false;
+      sessionStorage.removeItem(SESSION_KEY);
+      updateAdminUI();
+    });
+
+    function handleFile(file) {
+      uploadStatus.textContent = "";
+      if (!file) return;
+      const ext = getExt(file.name);
+      if (!ALLOWED_EXTS.includes(ext)) {
+        chosenFile = null;
+        selectedFileText.textContent = "File không hợp lệ.";
+        uploadStatus.textContent = "Chỉ hỗ trợ .sb3 hoặc assets đồ họa (.png, .jpg, .jpeg, .webp, .gif, .svg).";
+        uploadStatus.className = "status err";
+        return;
+      }
+
+      chosenFile = file;
+      const cdSec = getCooldownSeconds(file.size);
+      const cdLabel = hasAutoTicket
+        ? " — Miễn countdown (Vé auto)"
+        : (cdSec > 0 ? ` — Countdown sau khi Add: ${formatRemaining(cdSec)}` : " — Không có countdown");
+
+      selectedFileText.textContent = `Đã chọn: ${file.name} (${formatSize(file.size)})${cdLabel}`;
+
+      if (!customFileNameInput.value.trim()) {
+        customFileNameInput.value = file.name.slice(0, file.name.lastIndexOf("."));
+      }
+
+      if (file.size > MAX_GITHUB_FILE_BYTES) {
+        uploadStatus.textContent = "Cảnh báo: File vượt quá 100MB (mức tối đa đẩy trực tiếp lên GitHub repo thường).";
+        uploadStatus.className = "status warn";
+      } else if (file.size > 50 * MB) {
+        uploadStatus.textContent = "Lưu ý: File trên 50MB nên dùng GitHub Releases hoặc link trực tiếp.";
+        uploadStatus.className = "status warn";
+      }
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+
+    uploadForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+
+      if (!hasAutoTicket) {
+        const activeEnd = Number(localStorage.getItem(COOLDOWN_END_KEY) || 0);
+        if (activeEnd > Date.now()) {
+          runCooldownLoop();
+          return;
+        }
+      }
+
+      if (!chosenFile && !directFileUrlInput.value.trim()) {
+        uploadStatus.textContent = "Hãy chọn file hoặc nhập link tải trực tiếp trước khi bấm Add file.";
+        uploadStatus.className = "status err";
+        return;
+      }
+
+      const rawUrl = directFileUrlInput.value.trim();
+      const ext = chosenFile ? getExt(chosenFile.name) : getExt(rawUrl.split("?")[0]);
+      const safeExt = ALLOWED_EXTS.includes(ext) ? ext : ".sb3";
+
+      let base = customFileNameInput.value.trim().replace(/[\\/:*?"<>|]/g, "-");
+      if (!base) base = "file-moi";
+      const finalName = base.toLowerCase().endsWith(safeExt) ? base : base + safeExt;
+
+      const id = String(Date.now());
+      let downloadUrl = rawUrl;
+      let cooldownSeconds = 0;
+
+      if (chosenFile) {
+        cooldownSeconds = getCooldownSeconds(chosenFile.size);
+        const blobUrl = URL.createObjectURL(chosenFile);
+        if (!downloadUrl) downloadUrl = blobUrl;
+      }
+
+      const item = {
+        id,
+        name: finalName,
+        ext: safeExt,
+        sizeText: chosenFile ? formatSize(chosenFile.size) : "5MB–100MB",
+        url: downloadUrl
+      };
+
+      catalog.unshift(item);
+      jsonOutput.value = JSON.stringify(catalog, null, 2);
+
+      const cdMsg = hasAutoTicket
+        ? " (Đã miễn countdown nhờ vé auto)."
+        : (cooldownSeconds > 0 ? ` Kích hoạt countdown ${formatRemaining(cooldownSeconds)}.` : "");
+      uploadStatus.textContent = `Đã thêm "${finalName}".${cdMsg}`;
+      uploadStatus.className = "status ok";
+
+      uploadForm.reset();
+      chosenFile = null;
+      selectedFileText.textContent = "Chưa chọn file nào.";
+
+      if (!hasAutoTicket && cooldownSeconds > 0) {
+        startCooldown(cooldownSeconds);
+      }
+
+      renderList();
+    });
+
+    copyJsonBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(jsonOutput.value);
+        copyJsonBtn.textContent = "Đã copy!";
+        setTimeout(() => (copyJsonBtn.textContent = "Copy nội dung files.json"), 1500);
+      } catch {
+        jsonOutput.select();
+        document.execCommand("copy");
+      }
+    });
+
+    function renderList() {
+      fileListEl.innerHTML = "";
+      if (catalog.length === 0) {
+        fileListEl.innerHTML = `<div class="subtitle">Chưa có file nào trong danh sách.</div>`;
+        return;
+      }
+
+      for (const f of catalog) {
+        const card = document.createElement("div");
+        card.className = "file-card";
+        const isImg = IMAGE_EXTS.includes(f.ext) && f.url;
+
+        const preview = isImg
+          ? `<img class="file-preview" src="${esc(f.url)}" alt="${esc(f.name)}" />`
+          : `<div class="sb3-box"><span>${f.ext === ".sb3" ? "SCRATCH .SB3" : "ASSET"}</span><small>${esc(f.ext.toUpperCase())}</small></div>`;
+
+        card.innerHTML = `
+          <div>
+            ${preview}
+            <div class="file-name" style="margin-top:10px;">${esc(f.name)}</div>
+            <div class="file-meta">${esc(f.sizeText || "")}</div>
+          </div>
+          <div>
+            <a class="btn-save" href="${esc(f.url)}" download="${esc(f.name)}" target="_blank" rel="noopener">Lưu về máy</a>
+          </div>
+        `;
+        fileListEl.appendChild(card);
+      }
+    }
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
+    }
+
+    async function loadCatalog() {
+      try {
+        const res = await fetch("./files.json?_=" + Date.now());
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) catalog = data;
+        }
+      } catch {}
+      updateAdminUI();
+    }
+
+    loadCatalog();
+  </script>
+</body>
+</html>
